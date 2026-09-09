@@ -28,7 +28,10 @@ class PostResponse(PostBase):
     owner_id: Optional[int] = None
     owner: UserResponse
 
-
+class PostOut(PostBase):
+    Post: PostResponse
+    votes: int
+    
 class UserBase(BaseModel):
     email: EmailStr
     password: str

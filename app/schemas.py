@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, Union
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, conint
 
 class PostBase(BaseModel):
     title: str
@@ -19,7 +19,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     created_at: datetime
 
-    
+
 class PostResponse(PostBase):
     model_config = ConfigDict(from_attributes=True)
 
@@ -49,3 +49,8 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     id: Optional[Union[int, str]] = None
+
+
+class Vote(BaseModel):
+    post_id: int
+    dir: conint(le=1) # type: ignore

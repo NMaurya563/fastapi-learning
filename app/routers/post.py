@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from typing import Optional, List
 
 from app import Oauth2, models, schemas
 from app.database import get_db
@@ -12,9 +13,14 @@ router = APIRouter()
 def create_post(
     post: PostCreate,
     db: Session = Depends(get_db),
-    current_user: int = Depends(Oauth2.get_current_user)
+    current_user: int = Depends(Oauth2.get_current_user),
+    limit: int = 10,
+    skip: int = 0,
+    search: Optional[str] = ""
 ):
-    new_post = models.Post(**post.model_dump())
+    new_post = db.query (models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).first()
+    if not new_post:
+        new_post = models.Post(**post.model_dump(), owner_id=current_user.id)
 
     db.add(new_post)
     db.commit()
@@ -45,6 +51,8 @@ def update_post(
     existing_post = db.query(models.Post).filter(models.Post.id == post_id).first()
     if not existing_post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+    if existing_post.owner_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to update this post")
 
     for field, value in post.model_dump().items():
         setattr(existing_post, field, value)
@@ -63,6 +71,8 @@ def delete_post(
     post = db.query(models.Post).filter(models.Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+    if post.owner_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this post")
 
     db.delete(post)
     db.commit()

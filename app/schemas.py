@@ -12,11 +12,21 @@ class PostCreate(PostBase):
     pass
 
 
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: EmailStr
+    created_at: datetime
+
+    
 class PostResponse(PostBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     created_at: datetime
+    owner_id: Optional[int] = None
+    owner: UserResponse
 
 
 class UserBase(BaseModel):
@@ -28,12 +38,6 @@ class UserCreate(UserBase):
     pass
 
 
-class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    email: EmailStr
-    created_at: datetime
 
 class UserLogin(BaseModel):
     email: EmailStr

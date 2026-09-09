@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, text
+from sqlalchemy import Boolean, DateTime, Integer, String, func
 from datetime import datetime
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
@@ -9,7 +9,7 @@ class Post(Base):
     title: Mapped[str] = mapped_column(String, nullable=False)
     content: Mapped[str] = mapped_column(String, nullable=False)
     published: Mapped[bool] = mapped_column(Boolean, server_default='TRUE', nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=text('now()'))
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
 
 
 class User(Base):
@@ -17,4 +17,4 @@ class User(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
     email: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     password: Mapped[str] = mapped_column(String, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=text('now()'))
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
